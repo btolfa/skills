@@ -10,7 +10,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+2. Read the primary sources for the session the user specifies. For a bb thread, call the Skill tool with "bb-threads" for how to read it, and read the child threads it ran too, at every depth. For a session outside bb, search the session logs on this machine. If the user doesn't specify a session, default to the current one.
 
 3. Look for candidates for improvement in these categories.
 

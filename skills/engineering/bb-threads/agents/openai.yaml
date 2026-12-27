@@ -1,0 +1,3 @@
+interface:
+  display_name: "bb Threads"
+  short_description: "Run child threads and worktrees in bb"
