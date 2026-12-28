@@ -21,6 +21,11 @@ Write the prompt file in `$BB_THREAD_STORAGE`. Provider, model and permissions f
 - **It reads this checkout, or leaves a file in it** (review, exploration, research notes): `--environment <this thread's environment id>`.
 - **It writes code beside other work**: `--new-environment worktree --base-branch refs/heads/<branch>`. `refs/heads/` takes the local branch as it is. Only commits travel, so commit what the child needs first.
 - **It joins an existing worktree**: `--environment <that environment's id>`.
+- **It runs on another machine**: `--new-environment worktree --machine <name>`. The project needs a source there. Nothing on this machine's disk is visible to it, `$BB_THREAD_STORAGE` included, so push the branch, pass `--base-branch origin/<branch>`, and put the rest in the prompt.
+
+A worktree needs a Git repository with commits. In any other project, the child shares this thread's environment.
+
+A `/skill` in the prompt loads only in a Claude child. For another provider, give the path of that `SKILL.md` and tell the child to follow it.
 
 To share files outside the repo, use this thread's storage directory and write its expanded absolute path into the prompt: inside the child, `$BB_THREAD_STORAGE` is the child's own.
 
@@ -46,6 +51,7 @@ Read each report whole with `bb thread output <id>`; the wake-up message cuts lo
 
 - **A child asks a question**: answer it with `bb thread interactions answer` when your context settles it. Otherwise give the user its `@thread:<id>` link.
 - **A child failed**: read `bb thread log <id>`, fix the cause, then `bb thread retry <id>`. If the cause isn't yours to fix, tell the user.
+- **The user stopped a child**: leave it stopped until they ask you to continue it.
 - **A finished child needs more**: `bb thread tell <id> --message-file <file>`.
 
 ## Threads the user works in
