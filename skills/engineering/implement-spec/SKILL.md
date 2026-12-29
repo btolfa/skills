@@ -12,7 +12,7 @@ The goal is the entire spec implemented on a single **integration branch**, with
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
 
-Call the Skill tool with "bb-threads": it holds the commands for everything below. Delegate all hands-on work, including debugging, to child threads.
+Call the Skill tool with "bb-threads": it holds the commands for everything below. Delegate all hands-on work, including debugging, to child threads, so that your context lasts the whole spec. The one exception is a clean merge (step 5), which takes you a few git commands.
 
 Communication to and from child threads should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers. Tickets that live as local files are passed by absolute path in the main checkout.
 
@@ -26,12 +26,16 @@ Communication to and from child threads should be sparse. Communicate primarily 
 
 4. Spawn an **implementer thread** for every ticket on the frontier, all at once, each in a new worktree with the integration branch as its base branch and the ticket's name as its title. Each implementer thread:
    - calls the Skill tool with `tdd` to build the ticket;
-   - commits, then merges the integration branch tip into its own branch before reporting done;
+   - commits, merges the integration branch tip into its own branch, and gets the project's checks passing on the result before reporting done;
    - reports its branch name
 
-5. Once an **implementer thread** completes, merge its branch with a **merger thread** in the integration environment. Run one merger at a time, since they share that worktree. Then archive both threads, which cleans up the ticket's worktree and branch.
+5. Once an **implementer thread** completes, merge its branch yourself in the integration environment's worktree with `git merge --no-ff <ticket branch>`, then compare the result with `git diff --quiet <ticket branch> HEAD`:
+   - **Same tree**: the implementer's checks still hold, so the merge is done without a second run.
+   - **Conflict** (run `git merge --abort`) or **different tree** (the integration branch moved after the implementer merged it): spawn a **merger thread** in the integration environment. It redoes the conflicted merge, if there was one, and gets the checks passing on the result.
 
-6. If this changes the **frontier** of available tickets, spawn more **implementer threads** to work on the new tickets. This allows for maximum concurrency.
+   Finish one merge, including its merger thread, before you start the next, since they share that worktree. Then archive the ticket's threads, which cleans up its worktree and branch.
+
+6. If the finished merge changes the **frontier** of available tickets, spawn more **implementer threads** to work on the new tickets. This allows for maximum concurrency.
 
 7. Once all tickets are complete, spawn a **review thread** in the integration environment that calls the Skill tool with `code-review` against the integration branch's base, and give it the spec. Fix all issues it raises in a single fresh **implementer thread** in the same environment.
 
