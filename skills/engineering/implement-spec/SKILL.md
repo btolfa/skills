@@ -26,7 +26,7 @@ Communication to and from child threads should be sparse. Communicate primarily 
 
 4. Spawn an **implementer thread** for every ticket on the frontier, all at once, each in a new worktree with the integration branch as its base branch and the ticket's name as its title. Each implementer thread:
    - calls the Skill tool with `tdd` to build the ticket;
-   - commits, merges the integration branch tip into its own branch, and gets the project's checks passing on the result before reporting done;
+   - commits, merges the integration branch tip into its own branch, and gets the project's checks passing on the result before reporting done. If the merge brings nothing in, checks the commit hook ran on that same tree count, so only the others are run;
    - reports its branch name
 
 5. Once an **implementer thread** completes, merge its branch yourself in the integration environment's worktree with `git merge --no-ff <ticket branch>`, then compare the result with `git diff --quiet <ticket branch> HEAD`:

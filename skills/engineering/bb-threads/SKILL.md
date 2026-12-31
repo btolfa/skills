@@ -11,7 +11,7 @@ A **child thread** is a subagent the user can open, read and answer. It starts w
 bb status --json   # .project.id, .thread.environment.display.id, .thread.parentThreadId
 
 bb thread spawn --project <project-id> --parent-self <environment flags> \
-  --parent-notifications <auto or stuck> --title "<task>" --prompt-file <file> --json   # .id
+  --parent-notifications <auto, stuck or off> --title "<task>" --prompt-file <file> --json   # .id
 ```
 
 Write the prompt file in `$BB_THREAD_STORAGE`. Provider, model and permissions follow the parent unless you pass `--provider`, `--model` or `--permission-mode`.
@@ -58,7 +58,7 @@ Read each report whole with `bb thread output <id>`; the wake-up message cuts lo
 
 **A thread of the user's own** (a handoff, a ticket they will drive) has no parent: leave out `--parent-self` and `--parent-notifications`. It then inherits nothing, so pass `--provider`, `--model`, `--reasoning-level` and `--permission-mode` from `.executionOptions` and `.thread.providerId` in `bb thread show $BB_THREAD_ID --json`. In another project, use that `--project` id with `--new-environment worktree`. Give the user its `@thread:<id>` link.
 
-**A child the user talks to.** When the user has to talk to the child (an interview, a prototype to judge), spawn it with `--parent-notifications stuck` and end its prompt with: send the outcome to this thread, by id, with `bb thread tell <id> --message-file <file>`. Give the user the `@thread:<id>` link and end your turn.
+**A child the user talks to.** When the user has to talk to the child (an interview, a prototype to judge), spawn it with `--parent-notifications off` (`stuck` would wake you on every question it asks them) and end its prompt with: send the outcome to this thread, by id, with `bb thread tell <id> --message-file <file>`. Give the user the `@thread:<id>` link and end your turn. bb won't report a failure of this child to you either; the user sees it in the thread. When the user takes over a running child, switch it with `bb thread update <id> --parent-notifications off` and tell it to send its outcome the same way.
 
 ## Close
 
